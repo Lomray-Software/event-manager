@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import packedArchive from './helpers/packed-archive.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = mkdtempSync(path.join(tmpdir(), 'event-manager-package-'));
@@ -49,7 +50,7 @@ try {
   delete metadata.scripts.prepare;
   writeFileSync(path.join(staging, 'package.json'), `${JSON.stringify(metadata, null, 2)}\n`);
 
-  const [packed] = JSON.parse(
+  const packed = packedArchive(
     run([npmCli, 'pack', '--ignore-scripts', '--json', '--pack-destination', temporary], staging),
   );
 
